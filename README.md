@@ -1,22 +1,22 @@
 # Group 7 — Beyond Raw Denial Rates (2024 HMDA)
 
-**Big Data Analysis · Deliverable 3: Code and Reproducibility**  
-**Group:** Hoang Thi Mai Anh (11230731), Nguyen Linh Anh (11230732), Do Thi Khanh Ly (see ID check below).  
-**Institution:** National Economics University, Viet Nam.  
+**Big Data Analysis · Deliverable 3: Code and Reproducibility**
+**Group:** Hoang Thi Mai Anh (11230731), Nguyen Linh Anh (11230732), Do Thi Khanh Ly (11230761).
+**Institution:** National Economics University, Hanoi, Viet Nam.
 **Reporting year:** 2024.
 
-This is a **submission snapshot**, assembled from the Group 7 Google Drive code and exported results and
-paired with the exact PDF report supplied by the authors. The original model outputs have **not** been
-recomputed during packaging. The `tools/verify_outputs.py` script validates the bundled saved outputs.
+This repository is a **submission snapshot**: the stage notebooks, the saved results of the notebook runs and the
+figures used in the report. The model outputs have **not** been recomputed while packaging. `report.pdf` is the
+final 10-page report supplied by the authors.
 
 ## 1. Directory structure
 
 ```text
-project/
-├── README.md                         # you are here
-├── requirements.txt                  # measured Python dependency versions
-├── report.pdf                        # the supplied final 10-page PDF, unmodified
-├── src/                              # all 9 stage notebooks
+.
+├── README.md
+├── requirements.txt          # Python package versions used in the recorded runs
+├── report.pdf                # final report (ACM format)
+├── src/                      # nine stage notebooks (eight stages)
 │   ├── 00_ingest_csv_to_parquet.ipynb
 │   ├── 01_clean_pandas.ipynb
 │   ├── 01_clean_pyspark.ipynb
@@ -26,113 +26,91 @@ project/
 │   ├── 05_rq2_pyspark_check.ipynb
 │   ├── 06_rq3_diagnostic.ipynb
 │   └── 07_rq4_predictive.ipynb
-├── results/
-│   ├── cleaning/                     # facts and both cleaning logs
-│   ├── rq1/                          # RQ1 standalone CSVs
-│   ├── rq1_rq2_pandas/              # 37 analysis tables, manifest
-│   ├── rq2_spark/                   # correctness and profiling
-│   ├── rq3/                         # diagnostics, standardized gaps, bootstrap, LEI
-│   ├── rq4/                         # UPDATED model tables and manifest
-│   └── benchmark/                   # full 75-run experiment and environment
-├── figures/
-│   ├── rq1/                         # RQ1 maps/funnel/panel
-│   ├── rq1_rq2_pandas/             # 17 exported research figures
-│   ├── rq3/                         # diagnostic charts
-│   ├── rq4/                         # predictive charts
-│   ├── benchmark/                    # performance chart
-│   └── report_panels/               # images used for ACM report
-├── docs/                              # acquisition instructions and provenance
-└── tools/verify_outputs.py           # verify saved output files (no raw data needed)
+├── results/                  # saved CSV/JSON outputs of the notebooks
+│   ├── cleaning/             # dataset facts and the Pandas and Spark cleaning logs
+│   ├── rq1/                  # RQ1 tables (state, region, metro, loan type, MSA, funnel)
+│   ├── rq1_rq2_pandas/       # RQ1/RQ2 analysis tables, data-quality tables, Pandas-vs-Spark correctness
+│   ├── rq2_spark/            # Spark check of the RQ2 tables
+│   ├── rq3/                  # direct standardization, bootstrap, CLTV/LEI sensitivity, correctness checks
+│   ├── rq4/                  # model metrics, bootstrap, split summary, run manifest
+│   └── benchmark/            # per-run timings, summary, correctness, environment
+└── figures/
+    ├── benchmark/            # benchmark.png (all five configurations, report Figure F1)
+    └── report_panels/        # figures used in the report (Figures 1-6, B1-B4, C1-C2)
 ```
 
-## 2. Data source, reporting year and acquisition
+## 2. Data source and acquisition
 
-The data source is the **2024 public Loan/Application Register (LAR)** published by the
-Federal Financial Institutions Examination Council (FFIEC) and Consumer Financial Protection Bureau (CFPB).
-- Official publication page: https://ffiec.cfpb.gov/data-publication/2024
-- Official field definitions: https://ffiec.cfpb.gov/documentation/publications/loan-level-datasets/lar-data-fields
-- Instructor-provided ZIP: `2024_public_lar_one_year_csv.zip` (uncompressed CSV: 12,259,199 rows,
-  99 variables, 4,636,628,799 bytes). These facts are recorded in `results/cleaning/dataset_facts.json`.
-- Group Drive working folder: https://drive.google.com/drive/folders/1LWU1AKDHTmspApD4vBPanOcGi8MRv-If
+The data source is the **2024 public Loan/Application Register (LAR)** published by the Federal Financial
+Institutions Examination Council (FFIEC) and the Consumer Financial Protection Bureau (CFPB).
 
-**Raw CSV, converted raw Parquet, cleaned Parquet and individual-level predictive split/prediction Parquet are
-intentionally excluded** from this submission to avoid unnecessary duplicate large public/derived datasets.
-Download the raw ZIP via the instructor-provided course resource or the group's accessible shared Drive,
-or obtain the corresponding annual public file from the official data publication page.
-Put the file in the group Drive workspace as the notebook prompts specify.
-To reproduce only analytical stages, the group Drive also contains `hmda_clean_v1/hmda_clean_v1.parquet`
-(~47 MB), produced by the Pandas cleaning notebook.
-The published outputs remain in `results/` and `figures/` even without the raw data.
+- Publication page: https://ffiec.cfpb.gov/data-publication/2024
+- Field definitions: https://ffiec.cfpb.gov/documentation/publications/loan-level-datasets/lar-data-fields
+- Instructor-provided ZIP: `2024_public_lar_one_year_csv.zip` (uncompressed CSV: 12,259,199 rows, 99 variables,
+  4,636,628,799 bytes; recorded in `results/cleaning/dataset_facts.json`).
+- Group Drive folder (code and validated results): https://drive.google.com/drive/folders/1QDXyTwVEcm7cmRQtz1hA_CqHDm9oKqFn
 
-## 3. Environment and installation
+The raw CSV, the converted Parquet files, the cleaned Parquet file and the individual-level RQ4 split and
+prediction files are **not** in this repository because of their size. Download the raw ZIP from the course
+resource or the official page and put it in the Drive workspace as the first notebook asks. To run only the analysis
+stages (02-07), the cleaned file `hmda_clean_v1/hmda_clean_v1.parquet` is produced by `01_clean_pandas.ipynb`
+(about 47 MB). The saved outputs in `results/` and `figures/` can be inspected without the raw data.
 
-**Recorded runtime:** Google Colab, Python **3.13.18**, 2 CPUs, ~13.6 GB RAM; Pandas **2.2.3**,
-PySpark **4.0.5**, PyArrow **23.0.1**, scikit-learn **1.6.1** for predictive models.
-Use a clean session and **Java 17** for Spark. The notebooks are Colab-oriented and mount Google Drive;
-they are not plug-and-play on a machine without the Colab `google.colab` module and the data paths.
+## 3. Environment
+
+**Recorded runtime:** Google Colab, Python 3.13.18, 2 CPUs, about 13.6 GB RAM; Pandas 2.2.3, PySpark 4.0.5,
+PyArrow 23.0.1, scikit-learn 1.6.1 (see `requirements.txt`). Spark needs Java 17. The notebooks are written for
+Colab: they mount Google Drive and use the data path `/content/drive/MyDrive/hmda`. They do not run unchanged
+on a machine without the `google.colab` module and these paths.
 
 For an equivalent Python environment:
 
 ```bash
 python -m venv .venv
-# Activate the virtual environment as appropriate for your operating system
+# activate the virtual environment for your operating system
 python -m pip install -r requirements.txt
 ```
 
-For Google Colab: upload/open each `.ipynb`, put/shortcut the shared folder at
-`/content/drive/MyDrive/hmda`, use **Runtime → Restart session and run all**, and follow the
-individual notebook's setup cells. Do **not** mix extra PySpark 3.x installs with the specified 4.0.5
-in the same runtime. Local Spark also needs a working Java installation.
+## 4. Running the notebooks on Colab
 
-## 4. Reproduction order (source files in `src/`)
+1. Put the shared folder at `/content/drive/MyDrive/hmda` (or add a shortcut with this name).
+2. Open a notebook and use **Runtime → Restart session and run all**. Follow the setup cells of each notebook.
+3. Do not install another PySpark version in the same runtime (the notebooks pin PySpark 4.0.5).
+
+### Reproduction order
 
 | Stage | Notebook | Purpose | Main results |
 |---|---|---|---|
-| 00 | `00_ingest_csv_to_parquet.ipynb` | Raw ZIP/CSV ingestion to columnar Parquet | `hmda_parquet`, `dataset_facts.json` |
-| 01a | `01_clean_pandas.ipynb` | R1–R12 cleaning with Pandas | `hmda_clean_v1.parquet`, `cleaning_log.json` |
-| 01b | `01_clean_pyspark.ipynb` | Independent Spark cleaning | Spark Parquet, `cleaning_log_spark.json` |
-| 02 | `02_rq1_pandas.ipynb` | State, MSA, region, loan type and intervals | `results/rq1/`, `figures/rq1/` |
-| 03 | `03_benchmark.ipynb` | Same seven aggregations at 25/50/100% × five configs × five runs | `results/benchmark/` |
-| 04 | `04_rq2_pandas.ipynb` | Regional financial profiles, DTI, product mix and gaps | `results/rq1_rq2_pandas/` |
-| 05 | `05_rq2_pyspark_check.ipynb` | Independently compare Pandas/Spark RQ2 tables; run after 04 | `results/rq2_spark/` |
-| 06 | `06_rq3_diagnostic.ipynb` | Shared-support direct adjustment, bootstrap, CLTV/LEI sensitivity | `results/rq3/` |
-| 07 | `07_rq4_predictive.ipynb` | Same train/test split; sklearn/Spark ML, A/B/C comparison | `results/rq4/` |
+| 00 | `00_ingest_csv_to_parquet.ipynb` | Raw CSV to Parquet | `dataset_facts.json` |
+| 01a | `01_clean_pandas.ipynb` | Cleaning rules R1-R12 in Pandas | `hmda_clean_v1.parquet`, `cleaning_log.json` |
+| 01b | `01_clean_pyspark.ipynb` | Independent cleaning in Spark | `cleaning_log_spark.json` |
+| 02 | `02_rq1_pandas.ipynb` | State, region, metro, loan type, MSA, funnel | `results/rq1/` |
+| 03 | `03_benchmark.ipynb` | Seven aggregations at 25/50/100%, five runs per configuration | `results/benchmark/` |
+| 04 | `04_rq2_pandas.ipynb` | Regional financial profiles, DTI, product mix | `results/rq1_rq2_pandas/` |
+| 05 | `05_rq2_pyspark_check.ipynb` | Spark check of the RQ2 tables (run after 04) | `results/rq2_spark/` |
+| 06 | `06_rq3_diagnostic.ipynb` | Shared-support direct standardization, bootstrap, CLTV/LEI sensitivity | `results/rq3/` |
+| 07 | `07_rq4_predictive.ipynb` | Model A/B/C, same split, scikit-learn and Spark ML | `results/rq4/` |
 
-The cleaned cohort used by stages 02–07 has **3,140,857** observations, including **276,604** denials.
-For state-level geography, the 50 states + D.C. reference covers **3,119,941** observations and **268,873**
-denials (8.6179%). National whole-cohort comparisons use 8.8066%.
-Primary RQ3 common support uses a **different** reference (4.9917%) and must not be compared by
-subtracting unadjusted full-state rates from shared-support adjusted estimates.
+## 5. Key facts (see the report for details)
 
-The report's descriptive and diagnostic analysis uses **Pandas and PySpark**, with 37/37 RQ1/RQ2 tables
-reported equivalent; RQ3 includes seven independent checks. The performance experiment is a separate
-**75-run** comparison, not the RQ4 single-fit training times.
+- The analytical cohort has **3,140,857** decisions, including **276,604** denials (8.81%). The 50 states plus
+  D.C. have 3,119,941 decisions and 268,873 denials (8.62%).
+- RQ3 uses a separate reference (4.9917%) on shared strata. Do not subtract unadjusted state rates from the
+  shared-support adjusted estimates.
+- Pandas and PySpark agree on the checked outputs: 24/24 cleaning checks, 37/37 RQ1/RQ2 tables,
+  7/7 RQ3 checks and the seven benchmark aggregations. Files: `results/rq1_rq2_pandas/pandas_spark_correctness.csv`,
+  `results/rq2_spark/`, `results/rq3/rq3_pandas_spark_*.csv`, `results/benchmark/benchmark_correctness.csv`.
+- **Benchmark:** the main comparison is Pandas versus Spark with the default 200 shuffle partitions, with and
+  without cache (45 timed runs). Spark with 8 shuffle partitions is a robustness check (30 further runs, report
+  Appendix F). The grid has 75 timed runs in total (`results/benchmark/benchmark_runs.csv`). 8 partitions was
+  chosen for a 2-core machine and was not tuned.
+- The RQ4 scikit-learn random forest test ROC-AUC is 0.7872 (Model A) and 0.7914 (Model B).
 
-## 5. Checking the bundled saved outputs, without rerunning 12 million rows
+## 6. Privacy and limits
 
-```bash
-python tools/verify_outputs.py
-```
-
-This validates the JSON notebooks, cohort totals, independent correctness summaries,
-the 75-run benchmark grid, 80/20 predictive split and RQ4 A/B metrics. It does **not** replace rerunning
-the notebooks on the original HMDA data and does not attest to causal interpretation.
-Run with the same data and environment for full computational reproduction.
-
-## 6. Privacy, exclusions and result versions
-
-- Do not commit personal Google credentials, mount tokens or private data. The included notebooks may
-  open standard Google Drive authorization prompts at runtime; the package contains no shared credentials.
-- Financial invalid/missing values follow `docs/cleaning_rules_v1.md`; records are not deleted simply
-  because one variable is missing. Demographic attributes are not model predictors.
-- The latest saved RQ4 results matching **this report** are included. In particular, the scikit-learn
-  Random Forest test ROC-AUC is **0.7872 (Model A) vs 0.7914 (Model B)**. An older archived RQ4 ZIP with
-  0.7820/0.7821 has deliberately been excluded. RQ4 individual-level `.parquet` predictions/splits from
-  the earlier run are likewise omitted to avoid mixing versions. Recreate them from stage 07 if needed.
-- The reported diagnostic learner/model comparisons are not causal proof of geographic discrimination.
-- The **report PDF is copied byte-for-byte** from the author's uploaded `Group7_Final_ACM_GitHub.pdf`.
-
-## 7. Original output and code provenance
-
-See `docs/SOURCE_PROVENANCE.md` for original Drive locations and the difference between sourced
-files and newly authored packaging instructions. SHA-256 checksums are in `docs/FILE_MANIFEST.csv`.
+- No personal credentials or tokens are stored here. The notebooks open the standard Google Drive authorization
+  prompt at run time.
+- Demographic attributes are not used as model predictors. The analysis is descriptive, diagnostic and
+  predictive; it does not establish causal effects or discrimination.
+- Individual-level RQ4 predictions and splits from earlier runs are not included, to avoid mixing result versions.
+  Re-create them with notebook 07 if needed.
